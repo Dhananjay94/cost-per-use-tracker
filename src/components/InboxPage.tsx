@@ -1,0 +1,11 @@
+import { useMemo, useState } from 'react'
+import { Check, X } from 'lucide-react'
+import type { InboxItem } from '../types/models'
+import { formatInr } from '../utils/calculations'
+
+export function InboxPage({ items, onTrack, onDismiss }: { items: InboxItem[]; onTrack: (item: InboxItem) => void; onDismiss: (item: InboxItem) => void }) {
+  const [showAll, setShowAll] = useState(false)
+  const visible = useMemo(() => items.filter((item) => showAll || item.status === 'pending').sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate)), [items, showAll])
+  const pendingCount = items.filter((item) => item.status === 'pending').length
+  return <section className="mt-5"><div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Receipt inbox</h2><button onClick={() => setShowAll((all) => !all)} className="text-sm font-semibold text-emerald-700">{showAll ? 'Pending only' : `All (${items.length})`}</button></div>{visible.length === 0 ? <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">{pendingCount ? 'No receipts to show.' : 'No pending receipts.'}</p> : <div className="space-y-2">{visible.map((item) => <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-3"><div className="flex items-start justify-between gap-3"><span className="min-w-0"><span className="text-xs text-slate-500">{item.vendor} · {item.purchaseDate}</span><span className="mt-0.5 block font-medium">{item.rawTitle}</span><span className="text-sm font-semibold">{formatInr(item.price)}</span></span><span className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase ${item.status === 'pending' ? 'bg-amber-50 text-amber-800' : item.status === 'imported' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{item.status}</span></div>{item.status === 'pending' && <div className="mt-3 flex gap-2"><button onClick={() => onTrack(item)} className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white"><Check size={15} /> Track</button><button onClick={() => onDismiss(item)} className="flex items-center justify-center gap-1 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700"><X size={15} /> Dismiss</button></div>}</article>)}</div>}</section>
+}
